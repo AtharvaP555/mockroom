@@ -1,4 +1,5 @@
 import Link from "next/link";
+import RegisterForm from "@/features/auth/register-form";
 
 export default function RegisterPage() {
   return (
@@ -19,67 +20,7 @@ export default function RegisterPage() {
       </div>
 
       <div className="rounded-2xl border border-border bg-surface p-7 shadow-sm">
-        <div className="space-y-5">
-          <div>
-            <label
-              htmlFor="fullName"
-              className="mb-2 block text-sm font-semibold"
-            >
-              Full name
-            </label>
-
-            <input
-              id="fullName"
-              type="text"
-              placeholder="Your full name"
-              autoComplete="name"
-              className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none transition placeholder:text-muted/60 focus:border-primary"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="email" className="mb-2 block text-sm font-semibold">
-              Email address
-            </label>
-
-            <input
-              id="email"
-              type="email"
-              placeholder="you@example.com"
-              autoComplete="email"
-              className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none transition placeholder:text-muted/60 focus:border-primary"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="password"
-              className="mb-2 block text-sm font-semibold"
-            >
-              Password
-            </label>
-
-            <input
-              id="password"
-              type="password"
-              placeholder="Create a password"
-              autoComplete="new-password"
-              className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none transition placeholder:text-muted/60 focus:border-primary"
-            />
-          </div>
-
-          <button
-            type="button"
-            disabled
-            className="w-full cursor-not-allowed rounded-xl bg-primary px-5 py-3.5 text-sm font-semibold text-white opacity-60"
-          >
-            Create account
-          </button>
-
-          <p className="text-center text-xs leading-5 text-muted">
-            Account creation will be enabled after Supabase integration.
-          </p>
-        </div>
+        <RegisterForm />
       </div>
 
       <p className="mt-7 text-center text-sm text-muted">

@@ -1,6 +1,22 @@
 import Link from "next/link";
+import LoginForm from "@/features/auth/login-form";
 
-export default function LoginPage() {
+type LoginPageProps = {
+  searchParams: Promise<{
+    error?: string;
+  }>;
+};
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const { error } = await searchParams;
+
+  const callbackError =
+    error === "confirmation-failed"
+      ? "Your email confirmation link is invalid or has expired. Please try registering again."
+      : error === "account-unavailable"
+        ? "Your account could not be verified. Please contact an administrator."
+        : null;
+
   return (
     <div className="w-full max-w-md">
       <div className="mb-8">
@@ -20,48 +36,13 @@ export default function LoginPage() {
 
       <div className="rounded-2xl border border-border bg-surface p-7 shadow-sm">
         <div className="space-y-5">
-          <div>
-            <label htmlFor="email" className="mb-2 block text-sm font-semibold">
-              Email address
-            </label>
+          {callbackError && (
+            <p role="alert" className="text-sm leading-6 text-red-600">
+              {callbackError}
+            </p>
+          )}
 
-            <input
-              id="email"
-              type="email"
-              placeholder="you@example.com"
-              autoComplete="email"
-              className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none transition placeholder:text-muted/60 focus:border-primary"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="password"
-              className="mb-2 block text-sm font-semibold"
-            >
-              Password
-            </label>
-
-            <input
-              id="password"
-              type="password"
-              placeholder="Enter your password"
-              autoComplete="current-password"
-              className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none transition placeholder:text-muted/60 focus:border-primary"
-            />
-          </div>
-
-          <button
-            type="button"
-            disabled
-            className="w-full cursor-not-allowed rounded-xl bg-primary px-5 py-3.5 text-sm font-semibold text-white opacity-60"
-          >
-            Sign in
-          </button>
-
-          <p className="text-center text-xs leading-5 text-muted">
-            Authentication will be enabled after Supabase integration.
-          </p>
+          <LoginForm />
         </div>
       </div>
 
