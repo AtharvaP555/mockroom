@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import type { ReactNode } from "react";
 import { requireRole } from "@/lib/auth/guards";
 import LogoutButton from "@/features/auth/logout-button";
@@ -9,6 +9,7 @@ export default async function AdminLayout({
   children: ReactNode;
 }) {
   await requireRole("admin");
+
   return (
     <div className="min-h-screen bg-background lg:grid lg:grid-cols-[250px_minmax(0,1fr)]">
       <aside className="flex flex-col bg-primary px-5 py-6 text-white lg:min-h-screen">
@@ -41,6 +42,13 @@ export default async function AdminLayout({
             className="rounded-xl px-4 py-3 text-sm font-medium text-white/70 transition hover:bg-white/10 hover:text-white"
           >
             Question bank
+          </Link>
+
+          <Link
+            href="/admin/tests"
+            className="rounded-xl px-4 py-3 text-sm font-medium text-white/70 transition hover:bg-white/10 hover:text-white"
+          >
+            Test management
           </Link>
         </nav>
 
