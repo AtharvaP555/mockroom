@@ -35,6 +35,13 @@ export default async function AdminLayout({
           >
             Overview
           </Link>
+
+          <Link
+            href="/admin/questions"
+            className="rounded-xl px-4 py-3 text-sm font-medium text-white/70 transition hover:bg-white/10 hover:text-white"
+          >
+            Question bank
+          </Link>
         </nav>
 
         <div className="mt-auto hidden border-t border-white/10 pt-6 lg:block">
