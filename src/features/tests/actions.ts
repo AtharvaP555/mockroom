@@ -363,3 +363,160 @@ export async function createTestRevisionAction(
     `/admin/tests/${testId}/edit?version=${revisionId}&status=revision-created`,
   );
 }
+
+export async function removeQuestionFromTestVersionAction(
+  _previousState: TestWorkflowActionState,
+  formData: FormData,
+): Promise<TestWorkflowActionState> {
+  const testId = String(formData.get("testId") ?? "").trim();
+  const versionId = String(formData.get("versionId") ?? "").trim();
+  const snapshotId = String(formData.get("snapshotId") ?? "").trim();
+
+  if (
+    !UUID_PATTERN.test(testId) ||
+    !UUID_PATTERN.test(versionId) ||
+    !UUID_PATTERN.test(snapshotId)
+  ) {
+    return { error: "Invalid test, version or question ID." };
+  }
+
+  await requireRole("admin");
+
+  const supabase = await createClient();
+
+  const { data: test, error: testError } = await supabase
+    .from("tests")
+    .select("status")
+    .eq("id", testId)
+    .maybeSingle();
+
+  if (testError || !test) {
+    return { error: "Unable to find the requested test." };
+  }
+
+  if (test.status === "archived") {
+    return { error: "Archived tests cannot be modified." };
+  }
+
+  const { data: version, error: versionError } = await supabase
+    .from("test_versions")
+    .select("published_at")
+    .eq("id", versionId)
+    .eq("test_id", testId)
+    .maybeSingle();
+
+  if (versionError || !version) {
+    return { error: "Unable to find the requested version." };
+  }
+
+  if (version.published_at !== null) {
+    return { error: "Published versions cannot be modified." };
+  }
+
+  const { error } = await supabase.rpc(
+    "admin_remove_question_from_test_version",
+    {
+      p_test_version_id: versionId,
+      p_question_id: snapshotId,
+    },
+  );
+
+  if (error) {
+    return {
+      error: `Unable to remove the question: ${error.message}`,
+    };
+  }
+
+  revalidatePath(`/admin/tests/${testId}/edit`);
+  revalidatePath("/admin/tests");
+
+  redirect(
+    `/admin/tests/${testId}/edit?version=${versionId}&status=question-removed`,
+  );
+}
+
+export async function reorderTestVersionQuestionsAction(
+  _previousState: TestWorkflowActionState,
+  formData: FormData,
+): Promise<TestWorkflowActionState> {
+  const testId = String(formData.get("testId") ?? "").trim();
+  const versionId = String(formData.get("versionId") ?? "").trim();
+  const rawQuestionIds = String(formData.get("questionIds") ?? "");
+
+  if (!UUID_PATTERN.test(testId) || !UUID_PATTERN.test(versionId)) {
+    return { error: "Invalid test or version ID." };
+  }
+
+  let questionIds: unknown;
+
+  try {
+    questionIds = JSON.parse(rawQuestionIds) as unknown;
+  } catch {
+    return { error: "Invalid question order." };
+  }
+
+  if (
+    !Array.isArray(questionIds) ||
+    questionIds.length === 0 ||
+    !questionIds.every(
+      (id): id is string => typeof id === "string" && UUID_PATTERN.test(id),
+    )
+  ) {
+    return { error: "The question order contains invalid IDs." };
+  }
+
+  if (new Set(questionIds).size !== questionIds.length) {
+    return { error: "Duplicate questions are not allowed." };
+  }
+
+  await requireRole("admin");
+
+  const supabase = await createClient();
+
+  const { data: test, error: testError } = await supabase
+    .from("tests")
+    .select("status")
+    .eq("id", testId)
+    .maybeSingle();
+
+  if (testError || !test) {
+    return { error: "Unable to find the requested test." };
+  }
+
+  if (test.status === "archived") {
+    return { error: "Archived tests cannot be modified." };
+  }
+
+  const { data: version, error: versionError } = await supabase
+    .from("test_versions")
+    .select("published_at")
+    .eq("id", versionId)
+    .eq("test_id", testId)
+    .maybeSingle();
+
+  if (versionError || !version) {
+    return { error: "Unable to find the requested version." };
+  }
+
+  if (version.published_at !== null) {
+    return { error: "Published versions cannot be reordered." };
+  }
+
+  const { error } = await supabase.rpc("admin_reorder_test_version_questions", {
+    p_test_version_id: versionId,
+    p_question_ids: questionIds,
+  });
+
+  if (error) {
+    return {
+      error: `Unable to reorder questions: ${error.message}`,
+    };
+  }
+
+  revalidatePath(`/admin/tests/${testId}/edit`);
+  revalidatePath("/admin/tests");
+
+  redirect(
+    `/admin/tests/${testId}/edit?version=${versionId}&status=questions-reordered`,
+  );
+}

@@ -5,6 +5,7 @@ import type { JsonObject, JsonValue } from "@/features/questions/validation";
 import AddQuestionForm from "@/features/tests/add-question-form";
 import TestMetadataForm from "@/features/tests/test-metadata-form";
 import TestWorkflowActions from "@/features/tests/test-workflow-actions";
+import QuestionListEditor from "@/features/tests/question-list-editor";
 
 type EditTestPageProps = {
   params: Promise<{
@@ -24,10 +25,6 @@ function getContentText(content: JsonObject | JsonValue[]): string {
   return JSON.stringify(content);
 }
 
-function formatQuestionType(type: string): string {
-  return type.toUpperCase();
-}
-
 export default async function EditTestPage({
   params,
   searchParams,
@@ -43,8 +40,11 @@ export default async function EditTestPage({
           ? "Test version published successfully."
           : query.status === "revision-created"
             ? "New draft revision created successfully."
-            : null;
-
+            : query.status === "question-removed"
+              ? "Question removed successfully."
+              : query.status === "questions-reordered"
+                ? "Question order updated successfully."
+                : null;
   const data = await getTestForManagement(testId, query.version);
 
   if (!data) {
@@ -225,62 +225,17 @@ export default async function EditTestPage({
           </h3>
 
           <p className="mt-1 text-sm text-muted">
-            These are the question snapshots stored in this version.
+            Manage question order and composition for this version.
           </p>
         </div>
 
-        {snapshots.length === 0 ? (
-          <div className="px-6 py-14 text-center">
-            <p className="font-semibold">No questions added yet.</p>
-
-            <p className="mt-2 text-sm text-muted">
-              This version is currently empty.
-            </p>
-          </div>
-        ) : (
-          <div className="divide-y divide-border">
-            {snapshots.map((snapshot) => (
-              <div
-                key={snapshot.id}
-                className="flex flex-col gap-4 px-6 py-5 sm:flex-row sm:items-start"
-              >
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-background font-mono text-sm font-bold">
-                  {snapshot.position}
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium leading-6">
-                    {getContentText(snapshot.prompt)}
-                  </p>
-
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <span className="rounded-md border border-border px-2 py-1 font-mono text-[10px] font-semibold">
-                      {formatQuestionType(snapshot.question_type)}
-                    </span>
-
-                    {snapshot.section_name && (
-                      <span className="rounded-md bg-background px-2 py-1 text-[10px] text-muted">
-                        {snapshot.section_name}
-                      </span>
-                    )}
-
-                    <span className="rounded-md bg-background px-2 py-1 text-[10px] text-muted">
-                      {snapshot.marks} marks
-                    </span>
-
-                    <span className="rounded-md bg-background px-2 py-1 text-[10px] text-muted">
-                      {snapshot.negative_marks} negative
-                    </span>
-                  </div>
-
-                  <p className="mt-2 font-mono text-[10px] text-muted">
-                    SOURCE: {snapshot.source_question_id.slice(0, 8)}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+        <QuestionListEditor
+          key={`${selectedVersion.id}:${snapshots.map((snapshot) => snapshot.id).join(":")}`}
+          testId={test.id}
+          versionId={selectedVersion.id}
+          snapshots={snapshots}
+          editable={isEditable}
+        />
       </section>
 
       <TestWorkflowActions

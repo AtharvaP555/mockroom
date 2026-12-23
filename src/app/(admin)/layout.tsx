@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { requireRole } from "@/lib/auth/guards";
 import LogoutButton from "@/features/auth/logout-button";
+import AdminSidebarNav from "@/features/admin/admin-sidebar-nav";
 
 export default async function AdminLayout({
   children,
@@ -29,28 +30,7 @@ export default async function AdminLayout({
           <p className="mt-2 text-sm font-semibold">Administration</p>
         </div>
 
-        <nav className="mt-7 flex gap-2 overflow-x-auto lg:flex-col">
-          <Link
-            href="/admin"
-            className="rounded-xl bg-white/10 px-4 py-3 text-sm font-semibold text-accent"
-          >
-            Overview
-          </Link>
-
-          <Link
-            href="/admin/questions"
-            className="rounded-xl px-4 py-3 text-sm font-medium text-white/70 transition hover:bg-white/10 hover:text-white"
-          >
-            Question bank
-          </Link>
-
-          <Link
-            href="/admin/tests"
-            className="rounded-xl px-4 py-3 text-sm font-medium text-white/70 transition hover:bg-white/10 hover:text-white"
-          >
-            Test management
-          </Link>
-        </nav>
+        <AdminSidebarNav />
 
         <div className="mt-auto hidden border-t border-white/10 pt-6 lg:block">
           <p className="font-mono text-[10px] tracking-wider text-white/45">
